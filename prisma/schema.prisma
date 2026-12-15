@@ -1,0 +1,186 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String   @id @default(uuid())
+  employee_id    String   @unique
+  name           String
+  email          String?  @unique
+  phone          String
+  password_hash  String
+  role           String // Admin, TeamLeader, Employee
+  branch_id      String?
+  team_leader_id String?
+  active         Boolean  @default(true)
+  created_at     DateTime @default(now())
+
+  branch      Branch? @relation(fields: [branch_id], references: [id])
+  team_leader User?   @relation("TeamLeaderToEmployee", fields: [team_leader_id], references: [id], onDelete: SetNull)
+  employees   User[]  @relation("TeamLeaderToEmployee")
+
+  assigned_leads     Lead[]             @relation("AssignedEmployee")
+  managed_leads      Lead[]             @relation("AssignedTeamLeader")
+  created_leads      Lead[]             @relation("CreatedBy")
+  lead_remarks       LeadRemark[]
+  activities         LeadActivity[]
+  notifications      Notification[]
+  push_subscriptions PushSubscription[]
+  rate_sheet_access  RateSheetAccess?
+}
+
+model Branch {
+  id          String  @id @default(uuid())
+  branch_name String  @unique
+  active      Boolean @default(true)
+  users       User[]
+  leads       Lead[]
+}
+
+model Lead {
+  id                 String    @id @default(uuid())
+  lead_number        String    @unique // auto-generated
+  customer_name      String
+  phone              String
+  whatsapp           String?
+  email              String?
+  destination        String?
+  destination_type   String?
+  departure_city     String?
+  customer_location  String?
+  travel_date        String?
+  adults             Int?
+  children           Int?
+  child_ages         Json?
+  group_type         String?
+  lead_source        String?
+  campaign_name      String?
+  priority           String?
+  status             String    @default("NOT_STARTED")
+  next_followup_date DateTime?
+  next_followup_time String?
+
+  branch_id      String?
+  team_leader_id String?
+  employee_id    String?
+  created_by     String?
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  branch      Branch? @relation(fields: [branch_id], references: [id])
+  team_leader User?   @relation("AssignedTeamLeader", fields: [team_leader_id], references: [id], onDelete: SetNull)
+  employee    User?   @relation("AssignedEmployee", fields: [employee_id], references: [id], onDelete: SetNull)
+  creator     User?   @relation("CreatedBy", fields: [created_by], references: [id], onDelete: SetNull)
+
+  remarks       LeadRemark[]
+  activities    LeadActivity[]
+  notifications Notification[]
+}
+
+model LeadRemark {
+  id                 String        @id @default(uuid())
+  lead_id            String
+  remark             String        @db.Text
+  created_by         String?
+  created_at         DateTime      @default(now())
+  next_followup_date String?
+  next_followup_time String?
+  followup_status    String?
+  followup_type      FollowupType?
+  plans_sent         Boolean?
+
+  lead Lead  @relation(fields: [lead_id], references: [id])
+  user User? @relation(fields: [created_by], references: [id], onDelete: SetNull)
+}
+
+model LeadActivity {
+  id         String   @id @default(uuid())
+  lead_id    String
+  user_id    String?
+  action     String
+  old_value  String?
+  new_value  String?
+  created_at DateTime @default(now())
+
+  lead Lead  @relation(fields: [lead_id], references: [id])
+  user User? @relation(fields: [user_id], references: [id], onDelete: SetNull)
+}
+
+enum FollowupType {
+  CALL
+  WHATSAPP
+  CALL_AND_WHATSAPP
+  EMAIL
+}
+
+model Notification {
+  id               String    @id @default(uuid())
+  user_id          String?
+  employee_id      String
+  source           String    @default("TASK_MANAGEMENT")
+  event_type       String
+  external_task_id String
+  title            String
+  message          String
+  task_status      String?
+  due_date         DateTime?
+  is_read          Boolean   @default(false)
+  created_at       DateTime  @default(now())
+  updated_at       DateTime  @updatedAt
+
+  user    User?   @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  lead_id String?
+  lead    Lead?   @relation(fields: [lead_id], references: [id])
+
+  @@unique([external_task_id, event_type])
+}
+
+model LeadSequence {
+  id          String   @id @default(uuid())
+  month_year  String   @unique
+  last_number Int      @default(0)
+  updated_at  DateTime @updatedAt
+}
+
+model PushSubscription {
+  id         String   @id @default(uuid())
+  user_id    String
+  endpoint   String   @unique @db.VarChar(768)
+  p256dh     String
+  auth       String
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+}
+
+model RateSheetAccess {
+  user_id        String   @id
+  session_hash   String?
+  code_hash      String?
+  expires_at     DateTime?
+  requested_at   DateTime?
+  verified_until DateTime?
+  attempts       Int      @default(0)
+
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+}
+
+model RateSheetEntry {
+  id          String  @id @default(uuid())
+  destination String
+  service     String
+  amount      Decimal @db.Decimal(12, 2)
+  currency    String  @default("INR") @db.VarChar(3)
+}
+
+model RateSheetCredential {
+  id            String @id
+  password_hash String
+}

@@ -1,0 +1,54 @@
+.content table {
+  --table-header: #1e367e;
+  --table-border: #e2e8f0;
+}
+
+.content table thead tr {
+  background: var(--table-header);
+}
+
+.content table thead th {
+  padding: 1rem 0.75rem;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+
+.content table thead th + th {
+  border-inline-start: 1px solid rgb(255 255 255 / 12%);
+}
+
+.content table thead th button {
+  color: inherit;
+  font-size: inherit;
+  text-align: inherit;
+}
+
+.content table thead th button svg {
+  flex-shrink: 0;
+  color: #c7d7ff;
+}
+
+.content table tbody > tr {
+  border-bottom: 1px solid var(--table-border);
+}
+
+.content table tbody > tr:last-child {
+  border-bottom: 0;
+}
+
+.content table tbody > tr:nth-child(odd):not([class^="bg-"], [class*=" bg-"]) {
+  background-color: #f6f8fc;
+}
+
+.content table tbody > tr:hover:not([class^="bg-"], [class*=" bg-"]) {
+  background-color: #eef3fb;
+}
+
+.content table tbody > tr > td:not([colspan]) {
+  padding: 1.125rem 0.75rem;
+  vertical-align: middle;
+}

@@ -1,0 +1,143 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-geist-sans), 'Segoe UI', sans-serif;
+}
+
+@layer base {
+  :root {
+    --color-primary: #081F3A; /* Primary Navy */
+    --color-secondary: #D9AE32; /* Accent Gold */
+    --color-primary-blue: #2563EB; /* Primary Blue */
+    --color-background: #F3F4F6; /* Light Gray Background */
+    --color-surface: #FFFFFF; /* White */
+    --color-text-main: #081F3A; /* Primary Navy */
+    --color-text-muted: #6B7280; /* Neutral Gray */
+
+    --color-success: #16A34A; /* Green - Converted */
+    --color-warning: #F59E0B; /* Orange - Follow-up */
+    --color-danger: #DC2626; /* Red - Lost/Overdue */
+    --color-info: #2563EB; /* Blue */
+
+    /* Fluid Responsive Design Tokens */
+    --crm-space-page: clamp(0.75rem, 1.5vw, 2rem);
+    --crm-space-card: clamp(0.875rem, 1.35vw, 1.5rem);
+    --crm-gap-grid: clamp(0.75rem, 1.2vw, 1.25rem);
+    --crm-text-h1: clamp(1.25rem, 1rem + 1vw, 1.875rem);
+    --crm-text-h2: clamp(1rem, 0.92rem + 0.45vw, 1.25rem);
+    --crm-text-stat: clamp(1.5rem, 1.15rem + 1.15vw, 2.25rem);
+  }
+
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-text-main);
+  }
+}
+
+@layer utilities {
+  .crm-fluid-h1 {
+    font-size: var(--crm-text-h1);
+    line-height: 1.2;
+  }
+
+  .crm-fluid-h2 {
+    font-size: var(--crm-text-h2);
+    line-height: 1.3;
+  }
+
+  .crm-table-scroll {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* From Uiverse.io by absoluteSTrange */
+.crm-press-button {
+  padding: 17px 40px;
+  border-radius: 10px;
+  border: 0;
+  background-color: rgb(255, 56, 86);
+  letter-spacing: 1.5px;
+  font-size: 15px;
+  transition: all 0.3s ease;
+  box-shadow: rgb(201, 46, 70) 0 10px 0;
+  color: hsl(0, 0%, 100%);
+  cursor: pointer;
+}
+
+.crm-press-button:hover {
+  box-shadow: rgb(201, 46, 70) 0 7px 0;
+}
+
+.crm-press-button:active {
+  background-color: rgb(255, 56, 86);
+  box-shadow: rgb(201, 46, 70) 0 0 0;
+  transform: translateY(5px);
+  transition-duration: 200ms;
+}
+
+.crm-press-button:focus-visible {
+  outline: 2px solid #081f3a;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crm-press-button,
+  .crm-press-button:active {
+    transition: none;
+    transform: none;
+  }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.6s ease-out forwards;
+  opacity: 0;
+}
+
+
+/* Use square corners for structural surfaces and controls. Keep circular indicators and switch tracks. */
+:where([class*="rounded"]:not([class~="rounded-full"]), button, input, select, textarea, a) {
+  border-radius: 0;
+}
+
+
+html {
+  scroll-padding-top: 3.5rem;
+}
+
+@media (min-width: 40rem) {
+  html {
+    scroll-padding-top: 4rem;
+  }
+}
+
+.crm-round-control {
+  border-radius: 9999px;
+}
+
+.crm-add-button,
+.pipeline-card {
+  border-radius: 0.5rem;
+}
+
+.pipeline-stage {
+  border-radius: 0.75rem;
+}
+
+@layer components {
+  .crm-lead-create {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 bg-[#081F3A] px-5 py-2.5 text-sm font-semibold text-white transition-colors;
+  }
+}
