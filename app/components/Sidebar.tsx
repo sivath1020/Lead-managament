@@ -85,7 +85,7 @@ export default function Sidebar({ role, isOpen = false, desktopCollapsed = false
             alt="Aspire Holidays" 
             width={860} 
             height={290} 
-            className="h-auto w-full bg-white object-contain"
+            className="h-[var(--dashboard-header-height)] w-full bg-white object-contain"
             priority
             unoptimized
           />

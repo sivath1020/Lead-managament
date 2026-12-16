@@ -4,6 +4,7 @@ import { useState, useEffect, use } from "react";
 import { useToast } from "@/app/components/ToastProvider";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { cleanLeadPhoneInput, leadPhoneHint, leadPhonePattern, limitLeadPhoneInput } from "@/app/lib/leadPhoneInput";
 import { ArrowLeft } from "lucide-react";
 import { getLeadListRouteForRole } from "../../../../lib/navigation";
 import { LEAD_STATUS_OPTIONS, getLeadStatusLabel } from "../../../../lib/leadStatus";
@@ -73,8 +74,8 @@ export default function EditLeadPage({ params }: { params: Promise<{ id: string 
         setLeadNumber(lead.lead_number);
         setCreatedDate(lead.created_at);
         setCustomerName(lead.customer_name || "");
-        setPhone(lead.phone || "");
-        setWhatsapp(lead.whatsapp || "");
+        setPhone(cleanLeadPhoneInput(lead.phone || ""));
+        setWhatsapp(cleanLeadPhoneInput(lead.whatsapp || ""));
         setEmail(lead.email || "");
         setDestination(lead.destination || "");
         setDestinationType(lead.destination_type || "");
@@ -300,11 +301,11 @@ export default function EditLeadPage({ params }: { params: Promise<{ id: string 
             </div>
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1">Contact Number *</label>
-              <input type="tel" required value={phone} inputMode="numeric" pattern="[0-9]{10}" maxLength={10} title="Enter exactly 10 digits" onChange={e => setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))} className="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <input type="tel" required value={phone} inputMode="tel" pattern={leadPhonePattern} title={leadPhoneHint} onChange={e => setPhone(limitLeadPhoneInput(e.target.value))} className="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" />
             </div>
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1">WhatsApp Number</label>
-              <input type="tel" value={whatsapp} inputMode="numeric" pattern="[0-9]{10}" maxLength={10} title="Enter exactly 10 digits" onChange={e => setWhatsapp(e.target.value.replace(/\D/g, "").slice(0, 10))} className="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <input type="tel" value={whatsapp} inputMode="tel" pattern={leadPhonePattern} title={leadPhoneHint} onChange={e => setWhatsapp(limitLeadPhoneInput(e.target.value))} className="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" />
             </div>
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1">Email</label>
@@ -333,7 +334,9 @@ export default function EditLeadPage({ params }: { params: Promise<{ id: string 
                   <option value="European Country" className="text-slate-900">European Country</option>
                   <option value="North East" className="text-slate-900">North East</option>
                   <option value="Pilgrim" className="text-slate-900">Pilgrim</option>
-                  <option value="Rare" className="text-slate-900">Rare</option>
+                  {destinationType === "Rare" && (
+                    <option value="Rare" disabled>Rare (previously saved)</option>
+                  )}
                   <option value="Others" className="text-slate-900">Others</option>
                   <option value="Group" className="text-slate-900">Group</option>
                 </select>

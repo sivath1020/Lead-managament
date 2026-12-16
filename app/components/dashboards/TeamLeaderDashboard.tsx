@@ -13,6 +13,7 @@ import MonthlyQueryTrendChart from "./MonthlyQueryTrendChart";
 import TopDestinationsChart from "./TopDestinationsChart";
 import LeadsTable from "../LeadsTable";
 import EmployeeFollowupPanel from "./EmployeeFollowupPanel";
+import { formatDateDDMMYYYY } from "@/app/lib/dateFormat";
 import { getTodayISTString, isUpcomingOrTodayTour, normalizeDateToISTString } from "@/app/lib/tourUtils";
 
 // Temporarily disabled Team Leader / Leads Allocator dashboard widgets. Set to true to restore.
@@ -204,7 +205,7 @@ export default function TeamLeaderDashboard() {
   };
 
   return (
-    <div className="@container space-y-5 pb-12 font-sans">
+    <div className="@container space-y-5 font-sans">
       
       <section className="relative isolate flex flex-wrap items-center justify-between gap-4 overflow-hidden border border-slate-200 bg-[#081F3A] px-5 py-6 sm:px-6">
         <div aria-hidden="true" className="absolute inset-y-0 right-0 -z-10 hidden w-2/5 bg-[url('/images/sea.jpg')] bg-cover bg-center sm:block" />
@@ -347,7 +348,7 @@ export default function TeamLeaderDashboard() {
                         <div>
                           <h4 className="font-bold text-[#081F3A] group-hover:text-blue-600 transition">{tour.customer_name}</h4>
                           <div className="text-xs text-slate-500 mt-1 flex items-center gap-3 font-medium">
-                            <span className="flex items-center gap-1.5 bg-slate-50 border border-slate-100 px-2 py-0.5 rounded-md text-slate-600"><Clock size={10} /> {tour.travel_date}</span>
+                            <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap bg-slate-50 border border-slate-100 px-2 py-0.5 rounded-md text-slate-600"><Clock size={10} /> {formatDateDDMMYYYY(normalizeDateToISTString(tour.travel_date)).replaceAll("/", "-")}</span>
                             <span className="text-slate-500">{tour.destination}</span>
                           </div>
                         </div>

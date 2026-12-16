@@ -21,10 +21,11 @@ export default function DashboardLayoutClient({ children, role, name }: Dashboar
   const sidebarToggleLabel = desktopCollapsed ? "Expand sidebar" : "Collapse sidebar";
 
   return (
-    <div className={`min-h-screen bg-[#F4F7F9] flex relative overflow-x-clip [--dashboard-sidebar-width:13rem] ${desktopCollapsed ? "[--dashboard-sidebar-offset:3.5rem]" : "[--dashboard-sidebar-offset:var(--dashboard-sidebar-width)]"}`}>
-      {/* Decorative travel-inspired subtle background */}
-      <div className="absolute top-0 right-0 w-[800px] h-[600px] bg-gradient-to-bl from-[#D9AE32]/5 to-transparent rounded-full blur-3xl -z-0 pointer-events-none transform translate-x-1/3 -translate-y-1/3"></div>
-      <div className="absolute bottom-0 left-0 md:left-[var(--dashboard-sidebar-offset)] w-[1000px] h-[800px] bg-gradient-to-tr from-[#081F3A]/5 via-blue-500/5 to-transparent rounded-full blur-3xl -z-0 pointer-events-none transform -translate-x-1/4 translate-y-1/3"></div>
+    <div className={`min-h-screen bg-[#F4F7F9] flex relative overflow-x-clip [--dashboard-sidebar-width:13rem] [--dashboard-header-height:3.5rem] sm:[--dashboard-header-height:4rem] ${desktopCollapsed ? "[--dashboard-sidebar-offset:3.5rem]" : "[--dashboard-sidebar-offset:var(--dashboard-sidebar-width)]"}`}>
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="absolute top-0 right-0 w-[800px] h-[600px] bg-gradient-to-bl from-[#D9AE32]/5 to-transparent rounded-full blur-3xl -z-0 pointer-events-none transform translate-x-1/3 -translate-y-1/3"></div>
+        <div className="absolute bottom-0 left-0 md:left-[var(--dashboard-sidebar-offset)] w-[1000px] h-[800px] bg-gradient-to-tr from-[#081F3A]/5 via-blue-500/5 to-transparent rounded-full blur-3xl -z-0 pointer-events-none transform -translate-x-1/4 translate-y-1/3"></div>
+      </div>
 
       {/* Mobile Sidebar Overlay */}
       {isSidebarOpen && (
@@ -58,7 +59,7 @@ export default function DashboardLayoutClient({ children, role, name }: Dashboar
       {/* Main Content Area */}
       <div className="flex-1 md:ml-[var(--dashboard-sidebar-offset)] flex flex-col min-h-screen relative z-10 min-w-0 max-w-full transition-all duration-300">
         {/* Header */}
-        <header className="bg-white/90 md:bg-white/80 backdrop-blur-md border-b border-slate-200/60 h-14 sm:h-16 flex items-center justify-between px-3 sm:px-5 lg:px-8 sticky top-0 z-20 shadow-sm gap-2">
+        <header className="bg-white/90 md:bg-white/80 backdrop-blur-md border-b border-slate-200/60 h-[var(--dashboard-header-height)] flex items-center justify-between px-3 sm:px-5 lg:px-8 sticky top-0 z-20 shadow-sm gap-2">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button 
               onClick={() => setIsSidebarOpen(true)}

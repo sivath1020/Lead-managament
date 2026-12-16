@@ -68,13 +68,17 @@ export default function EmployeeDashboard({ userName }: { userName?: string }) {
     !["CONVERTED", "LOST"].includes(lead.status?.toUpperCase()) &&
     getISTDateString(lead.next_followup_date) === today
   ).length;
-  const closedLeads = myLeads.filter(lead => ["LOST", "CONVERTED"].includes(lead.status?.toUpperCase()));
+  const convertedLeads = myLeads.filter(lead => lead.status?.toUpperCase() === "CONVERTED");
   const newLeadsCount = myLeads.filter(l => l.status === "NOT_STARTED" || l.status === "NEW_LEAD").length;
-  const displayedLeads = showOnlyNew ? myLeads.filter(l => l.status === "NOT_STARTED" || l.status === "NEW_LEAD") : myLeads;
+  const displayedLeads = myLeads.filter(lead =>
+    showOnlyNew
+      ? lead.status === "NOT_STARTED" || lead.status === "NEW_LEAD"
+      : lead.status?.toUpperCase() !== "LOST"
+  );
 
 
   return (
-    <div aria-busy={!isLoaded} className="@container space-y-5 pb-12 font-sans">
+    <div aria-busy={!isLoaded} className="@container space-y-5 font-sans">
       <section className="relative isolate overflow-hidden border border-slate-200 bg-[#081F3A] px-5 py-6 sm:px-6">
         <div aria-hidden="true" className="absolute inset-y-0 right-0 -z-10 hidden w-2/5 bg-[url('/images/sea.jpg')] bg-cover bg-center sm:block" />
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-r from-[#081F3A] from-60% to-transparent" />
@@ -86,7 +90,7 @@ export default function EmployeeDashboard({ userName }: { userName?: string }) {
         {[
           { label: "My Total Leads", value: myLeads.length, Icon: TotalLeadsIcon, href: "/dashboard/leads/my-leads", color: "text-blue-700" },
           { label: "Follow-ups Today", value: followUpLeads, Icon: ListTodo, href: "#employee-followups", color: "text-amber-700" },
-          { label: "Converted", value: myLeads.filter(lead => lead.status?.toUpperCase() === "CONVERTED").length, Icon: ConvertedLeadsIcon, href: "/dashboard/converted", color: "text-emerald-700" },
+          { label: "Converted", value: convertedLeads.length, Icon: ConvertedLeadsIcon, href: "/dashboard/converted", color: "text-emerald-700" },
         ].map(({ label, value, Icon, href, color }) => (
           <Link key={label} href={href} className="flex min-w-0 items-center gap-3 bg-white px-4 py-3 transition-colors hover:bg-blue-700 [&:hover_span]:text-white [&:hover_svg]:text-white focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-700">
             <Icon aria-hidden="true" size={Icon === TotalLeadsIcon || Icon === ConvertedLeadsIcon ? 26 : 18} className={`shrink-0 ${color}`} />
@@ -141,11 +145,11 @@ export default function EmployeeDashboard({ userName }: { userName?: string }) {
 
       <section className="min-w-0 border border-slate-200 bg-white">
         <h3 id="employee-closed-leads" className="border-b border-slate-200 px-4 py-3 text-base font-semibold text-[#081F3A]">
-          Lost &amp; Converted Leads
+          Converted Leads
         </h3>
-        {closedLeads.length > 0 ? (
-          <ul aria-labelledby="employee-closed-leads" tabIndex={closedLeads.length > 3 ? 0 : undefined} className="max-h-48 overflow-y-auto overscroll-contain focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-700">
-            {closedLeads.map(lead => (
+        {convertedLeads.length > 0 ? (
+          <ul aria-labelledby="employee-closed-leads" tabIndex={convertedLeads.length > 3 ? 0 : undefined} className="max-h-48 overflow-y-auto overscroll-contain focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-700">
+            {convertedLeads.map(lead => (
               <li key={lead.id} className="h-16 border-b border-slate-100 last:border-0">
                 <Link href={`/dashboard/leads/${lead.id}`} className="flex h-full min-w-0 items-center justify-between gap-2 px-4 hover:bg-slate-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-700">
                   <span className="min-w-0">
@@ -158,7 +162,7 @@ export default function EmployeeDashboard({ userName }: { userName?: string }) {
             ))}
           </ul>
         ) : isLoaded && !loadError ? (
-          <p className="px-4 py-5 text-sm text-slate-600">No lost or converted leads.</p>
+          <p className="px-4 py-5 text-sm text-slate-600">No converted leads.</p>
         ) : null}
       </section>
     </div>

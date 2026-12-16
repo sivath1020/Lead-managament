@@ -1,6 +1,7 @@
 "use client";
 
 import { LocationIcon } from "@/app/components/ContactIcons";
+import RosterPagination, { ROSTER_PAGE_SIZE } from "@/app/components/RosterPagination";
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -11,6 +12,7 @@ export default function ConvertedPage() {
   const [isLoaded, setIsLoaded] = useState(false);
   const [unreadRemarkLeadIds, setUnreadRemarkLeadIds] = useState<string[]>([]);
   const [currentUserRole, setCurrentUserRole] = useState<string>("");
+  const [page, setPage] = useState(1);
   const router = useRouter();
 
   const fetchUnreadRemarks = () => {
@@ -59,6 +61,9 @@ export default function ConvertedPage() {
   if (!isLoaded && leads.length === 0) return <div className="p-8 text-slate-500 font-medium">Loading...</div>;
 
   const convertedCount = leads.length;
+  const isTeamLeader = currentUserRole === "TEAM_LEADER";
+  const pageStart = (page - 1) * ROSTER_PAGE_SIZE;
+  const visibleLeads = isTeamLeader ? leads.slice(pageStart, pageStart + ROSTER_PAGE_SIZE) : leads;
 
   return (
     <div className="space-y-6 pb-12 font-sans">
@@ -118,7 +123,7 @@ export default function ConvertedPage() {
                     <p className="text-slate-500 text-sm mb-6">Convert enquiries to see them here.</p>
                   </td>
                 </tr>
-              ) : leads.map((lead) => (
+              ) : visibleLeads.map((lead) => (
                 <tr key={lead.id} className="border-b border-slate-100 hover:bg-slate-50/50 transition-colors">
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-2 font-medium text-blue-600 hover:text-blue-800 cursor-pointer transition" onClick={() => router.push(`/dashboard/leads/${lead.id}`)}>
@@ -167,6 +172,9 @@ export default function ConvertedPage() {
             </tbody>
           </table>
         </div>
+        {isTeamLeader && convertedCount > 0 && (
+          <RosterPagination page={page} total={convertedCount} itemLabel="converted leads" onPageChange={setPage} />
+        )}
       </div>
     </div>
   );

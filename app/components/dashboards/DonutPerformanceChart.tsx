@@ -14,7 +14,7 @@ const SOURCE_COLOR_MAP: Record<string, string> = {
   facebook: "#06B6D4",
   referral: "#F59E0B",
   whatsapp: "#22C55E",
-  "walk-in": "#EF4444",
+  "walk-in": "#64748B",
 };
 
 const SOURCE_FALLBACK_PALETTE = [
@@ -25,7 +25,7 @@ const SOURCE_FALLBACK_PALETTE = [
   "#06B6D4",
   "#F59E0B",
   "#22C55E",
-  "#EF4444",
+  "#0F766E",
 ];
 
 export function getSourceColor(source: string | null | undefined, index: number): string {

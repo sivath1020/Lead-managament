@@ -111,7 +111,7 @@ export default function NotificationPrompt() {
   }
 
   return (
-    <div className="bg-blue-50 border border-blue-200 text-blue-800 p-4 rounded-lg mb-6 shadow-sm">
+    <div className="bg-blue-50 border border-blue-200 text-blue-800 p-4 rounded-lg mt-5 shadow-sm">
       <div className="flex justify-between items-center">
         <div>
           <h4 className="font-semibold">Enable Lead Notifications</h4>

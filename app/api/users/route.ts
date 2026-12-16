@@ -41,6 +41,10 @@ export async function GET(request: Request) {
     if (session.role === "TEAM_LEADER") {
       // Force Team Leaders to only see users in their own branch
       where.branch_id = session.branch_id;
+      // Rithanya's employee roster is scoped to her direct reports.
+      if (session.employee_id === "vaspireuser07") {
+        where.team_leader_id = session.id;
+      }
       // If role is not explicitly requested, default to EMPLOYEE
       if (!role) {
         where.role = { in: ["EMPLOYEE", "FREELANCE"] };

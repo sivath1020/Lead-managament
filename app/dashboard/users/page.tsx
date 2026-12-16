@@ -1,5 +1,7 @@
 "use client";
 
+import RosterPagination, { ROSTER_PAGE_SIZE } from "@/app/components/RosterPagination";
+
 import { PhoneIcon, LocationIcon } from "@/app/components/ContactIcons";
 import { useState, useEffect } from "react";
 import Link from "next/link";
@@ -47,6 +49,7 @@ export default function UsersPage() {
   const [isLoaded, setIsLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [userRole, setUserRole] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [roleFilter, setRoleFilter] = useState("all");
@@ -152,6 +155,7 @@ export default function UsersPage() {
   const uniqueBranches = Array.from(new Set(users.map(u => u.branch?.branch_name).filter(Boolean)));
 
   const showSummary = (role: string, status: string) => {
+    setPage(1);
     setSearchQuery("");
     setBranchFilter("all");
     setRoleFilter(role);
@@ -177,6 +181,13 @@ export default function UsersPage() {
     }
     return true;
   });
+
+  const paginateEmployees = userRole === "TEAM_LEADER";
+  const currentPage = Math.min(page, Math.max(1, Math.ceil(filteredUsers.length / ROSTER_PAGE_SIZE)));
+  const pageStart = (currentPage - 1) * ROSTER_PAGE_SIZE;
+  const visibleUsers = paginateEmployees
+    ? filteredUsers.slice(pageStart, pageStart + ROSTER_PAGE_SIZE)
+    : filteredUsers;
 
   const totalUsers = users.length;
   const employeesCount = users.filter(u => u.role === "EMPLOYEE").length;
@@ -268,7 +279,7 @@ export default function UsersPage() {
               type="text" 
               placeholder="Search users..."
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(e) => { setSearchQuery(e.target.value); setPage(1); }}
               className="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-[10px] text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all placeholder-slate-400"
             />
           </div>
@@ -280,7 +291,7 @@ export default function UsersPage() {
                 <select
                   suppressHydrationWarning
                   value={roleFilter}
-                  onChange={(e) => setRoleFilter(e.target.value)}
+                  onChange={(e) => { setRoleFilter(e.target.value); setPage(1); }}
                   className="w-full appearance-none pl-3 pr-8 py-2 bg-slate-50 border border-slate-200 rounded-[10px] text-[13px] font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer"
                 >
                   <option value="all">All Roles</option>
@@ -296,7 +307,7 @@ export default function UsersPage() {
               <select
                 suppressHydrationWarning
                 value={branchFilter}
-                onChange={(e) => setBranchFilter(e.target.value)}
+                onChange={(e) => { setBranchFilter(e.target.value); setPage(1); }}
                 className="w-full appearance-none pl-3 pr-8 py-2 bg-slate-50 border border-slate-200 rounded-[10px] text-[13px] font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer"
               >
                 <option value="all">All Branches</option>
@@ -311,7 +322,7 @@ export default function UsersPage() {
               <select
                 suppressHydrationWarning
                 value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
+                onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
                 className="w-full appearance-none pl-3 pr-8 py-2 bg-slate-50 border border-slate-200 rounded-[10px] text-[13px] font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer"
               >
                 <option value="all">All Status</option>
@@ -336,7 +347,7 @@ export default function UsersPage() {
               </h3>
             </div>
           ) : (
-            filteredUsers.map((user) => (
+            visibleUsers.map((user) => (
               <div key={user.id} className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-col gap-3 relative">
                 <div className="flex justify-between items-start">
                   <div>
@@ -422,7 +433,7 @@ export default function UsersPage() {
                     </div>
                   </td>
                 </tr>
-              ) : filteredUsers.map((user) => (
+              ) : visibleUsers.map((user) => (
                 <tr key={user.id} className="border-b border-slate-100 hover:bg-blue-50/30 transition-colors group">
                     
                   <td className="px-6 font-bold text-[#081F3A]">{user.employee_id || "—"}</td>
@@ -484,11 +495,16 @@ export default function UsersPage() {
           </table>
           
           {/* Subtle Table Footer */}
-          <div className="px-6 py-4 bg-slate-50 border-t border-slate-200 flex justify-between items-center text-[13px] font-medium text-slate-500">
-            <span>Showing {filteredUsers.length} users</span>
-          </div>
+          {!paginateEmployees && (
+            <div className="px-6 py-4 bg-slate-50 border-t border-slate-200 flex justify-between items-center text-[13px] font-medium text-slate-500">
+              <span>Showing {filteredUsers.length} users</span>
+            </div>
+          )}
 
         </div>
+        {paginateEmployees && filteredUsers.length > 0 && (
+          <RosterPagination page={currentPage} total={filteredUsers.length} itemLabel="employees" onPageChange={setPage} />
+        )}
       </div>
     </div>
   );

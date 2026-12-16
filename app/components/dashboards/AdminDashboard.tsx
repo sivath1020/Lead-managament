@@ -11,6 +11,7 @@ import DonutPerformanceChart, { getSourceColor } from "./DonutPerformanceChart";
 import CollapsibleDashboardSection from "./CollapsibleDashboardSection";
 import MonthlyQueryTrendChart from "./MonthlyQueryTrendChart";
 import TopDestinationsChart from "./TopDestinationsChart";
+import { formatDateDDMMYYYY } from "@/app/lib/dateFormat";
 import { getTodayISTString, isUpcomingOrTodayTour, normalizeDateToISTString } from "@/app/lib/tourUtils";
 
 export default function AdminDashboard() {
@@ -68,7 +69,7 @@ export default function AdminDashboard() {
   const branchColors = ['#a855f7', '#3b82f6', '#06b6d4', '#10b981', '#f97316', '#ec4899'];
 
   return (
-    <div aria-busy={!isLoaded} className="@container space-y-5 pb-12 font-sans">
+    <div aria-busy={!isLoaded} className="@container space-y-5 font-sans">
       
       <section className="relative isolate overflow-hidden border border-slate-200 bg-[#081F3A] px-5 py-6 sm:px-6">
         <div aria-hidden="true" className="absolute inset-y-0 right-0 -z-10 hidden w-2/5 bg-[url('/images/sea.jpg')] bg-cover bg-center sm:block" />
@@ -146,7 +147,7 @@ export default function AdminDashboard() {
                     <div>
                       <h4 className="font-bold text-[#081F3A] group-hover:text-blue-600 transition">{tour.customer_name}</h4>
                       <div className="text-xs text-slate-500 mt-1 flex items-center gap-3 font-medium">
-                        <span className="flex items-center gap-1.5 bg-slate-50 border border-slate-100 px-2 py-0.5 rounded-md text-slate-600"><Clock size={10} /> {tour.travel_date}</span>
+                        <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap bg-slate-50 border border-slate-100 px-2 py-0.5 rounded-md text-slate-600"><Clock size={10} /> {formatDateDDMMYYYY(normalizeDateToISTString(tour.travel_date)).replaceAll("/", "-")}</span>
                         <span className="text-slate-500">{tour.destination}</span>
                       </div>
                     </div>
@@ -317,10 +318,6 @@ export default function AdminDashboard() {
               }))}
               totalLabel="Total Leads"
             />
-          </div>
-          <div className="absolute bottom-4 right-4 text-right pointer-events-none opacity-60 hidden sm:block">
-            <p className="font-serif italic text-indigo-600 text-sm font-bold -rotate-3">Grow Together</p>
-            <p className="font-serif italic text-indigo-400 text-sm font-bold -rotate-3 ml-4">Explore Further!</p>
           </div>
         </CollapsibleDashboardSection>
       </div>
